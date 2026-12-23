@@ -1,6 +1,5 @@
 <p align="center">
-  <img src="assets/generated/static/portrait-animated.svg" width="320" alt="Monochrome vector portrait of Manish Patel" />
-  <img src="assets/generated/static/identity.svg" width="440" alt="Manish Patel, Osctoss — Computer Science, AI and Software Engineering. Rather None Than One." />
+  <img src="assets/generated/static/portrait-animated.svg" width="320" alt="Monochrome vector portrait of Manish Patel" /><img src="assets/generated/static/identity.svg" width="440" alt="Manish Patel, Osctoss — Computer Science, AI and Software Engineering. Rather None Than One." />
 </p>
 
 ## Activity
