@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "portrait": {
+    "locked": true,
+    "source_path": "assets/source/portrait.svg",
+    "expected_width": 1122,
+    "expected_height": 1402,
+    "view_box": "0 0 1122 1402",
+    "expected_bytes": 67195,
+    "palette": {
+      "base": "#181818",
+      "shadows": "#505050",
+      "midtones": "#A0A0A0",
+      "highlights": "#E8E8E8"
+    },
+    "draw_order": [
+      "#181818",
+      "#505050",
+      "#A0A0A0",
+      "#E8E8E8"
+    ],
+    "display": {
+      "desktop_width_px": 320,
+      "desktop_height_px": 400
+    }
+  },
+  "themes": {
+    "dark": {
+      "canvas": "#0D1117",
+      "surface": "#161B22",
+      "border": "#30363D",
+      "text_primary": "#E8E8E8",
+      "text_secondary": "#A0A0A0",
+      "text_muted": "#737373",
+      "intensity": [
+        "#21262D",
+        "#404040",
+        "#737373",
+        "#B0B0B0",
+        "#E8E8E8"
+      ]
+    },
+    "light": {
+      "canvas": "#FFFFFF",
+      "surface": "#F6F8FA",
+      "border": "#D0D7DE",
+      "text_primary": "#181818",
+      "text_secondary": "#505050",
+      "text_muted": "#6E7781",
+      "intensity": [
+        "#EBEDF0",
+        "#C8C8C8",
+        "#909090",
+        "#505050",
+        "#181818"
+      ]
+    }
+  },
+  "typography": {
+    "candidate_font_family": "JetBrains Mono",
+    "candidate_font_license": "SIL OFL 1.1",
+    "font_version": "2.304",
+    "font_bundled": true,
+    "font_subsets": {
+      "regular": "assets/fonts/JetBrainsMono-Regular-identity.woff",
+      "bold": "assets/fonts/JetBrainsMono-Bold-identity.woff"
+    },
+    "font_license_path": "assets/fonts/OFL.txt",
+    "fallback_stack": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  },
+  "spacing": {
+    "hero_gap_px": 24,
+    "card_padding_px": 16,
+    "section_gap_px": 24,
+    "border_radius_px": 6
+  },
+  "identity": {
+    "status": "jetbrains_mono_embedded",
+    "width_px": 440,
+    "height_px": 400,
+    "padding_x_px": 28,
+    "background": "#181818",
+    "text_primary": "#E8E8E8",
+    "text_secondary": "#A0A0A0",
+    "divider": "#505050",
+    "font_sizes": {
+      "primary_name_px": 40,
+      "secondary_name_px": 22,
+      "focus_px": 18,
+      "tagline_px": 18
+    },
+    "duration_seconds": 5
+  }
+}

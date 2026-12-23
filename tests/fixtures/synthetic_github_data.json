@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "login": "example-user",
+  "contribution_window": {
+    "from_date": "2025-12-23",
+    "through_date": "2026-12-22",
+    "timezone": "UTC",
+    "days": 365,
+    "contribution_total": 3,
+    "daily_contributions": [
+      {
+        "date": "2025-12-23",
+        "count": 1
+      },
+      {
+        "date": "2025-12-24",
+        "count": 2
+      }
+    ]
+  },
+  "repository_scope": {
+    "owner_owned": true,
+    "visibility": "PUBLIC",
+    "include_forks": false,
+    "include_archived": true,
+    "exclude_profile_repository": true,
+    "repository_count": 2,
+    "stars_received": 5
+  },
+  "languages": {
+    "analyzed_repository_count": 2,
+    "repositories_with_languages": 2,
+    "total_bytes": 1500,
+    "by_bytes": [
+      {
+        "name": "Python",
+        "bytes": 1000
+      },
+      {
+        "name": "TypeScript",
+        "bytes": 500
+      }
+    ],
+    "by_repository": [
+      {
+        "name": "Python",
+        "repository_count": 2
+      },
+      {
+        "name": "TypeScript",
+        "repository_count": 1
+      }
+    ]
+  }
+}

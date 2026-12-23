@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "curated_from_engineer_mode",
+  "note": "Broad summary categories derived from owner-supplied ENGINEER_MODE.md. Full skill catalogue lives on the portfolio. No numerical proficiency scores.",
+  "categories": [
+    {
+      "id": "ai-ml",
+      "label": "AI & ML",
+      "items": [
+        "RAG",
+        "Agentic AI",
+        "LangChain",
+        "Pandas",
+        "NumPy",
+        "Scikit-learn",
+        "TensorFlow",
+        "Keras"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "fullstack-mobile",
+      "label": "Full-Stack & Mobile",
+      "items": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "FastAPI",
+        "Fastify",
+        "Flask",
+        "Flutter"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "databases-platforms",
+      "label": "Databases & Platforms",
+      "items": [
+        "PostgreSQL",
+        "MySQL",
+        "MongoDB",
+        "Firestore",
+        "Supabase",
+        "Firebase"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "core-tooling",
+      "label": "Core & Tooling",
+      "items": [
+        "Python",
+        "C++",
+        "SQL",
+        "Git",
+        "GitHub",
+        "Vercel",
+        "Render",
+        "Jupyter"
+      ],
+      "status": "approved"
+    }
+  ]
+}
