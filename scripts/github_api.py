@@ -26,6 +26,7 @@ from scripts.github_data import (
     build_normalized_payload,
     compute_contribution_window,
     normalize_contributions,
+    normalize_recent_development,
     normalize_repositories,
     serialize_normalized_data,
     validate_normalized_data,
@@ -81,6 +82,10 @@ query($login: String!, $pageSize: Int!, $cursor: String, $langPageSize: Int!) {
         isFork
         isArchived
         stargazerCount
+        pushedAt
+        primaryLanguage {
+          name
+        }
         languages(first: $langPageSize) {
           totalCount
           totalSize
@@ -458,6 +463,8 @@ def fetch_github_profile_data(
                     "isFork": is_fork,
                     "isArchived": node.get("isArchived"),
                     "stargazerCount": node.get("stargazerCount"),
+                    "pushedAt": node.get("pushedAt"),
+                    "primaryLanguage": node.get("primaryLanguage"),
                     "languageEdges": lang_edges,
                 }
             )
@@ -479,11 +486,13 @@ def fetch_github_profile_data(
         )
 
     repo_scope, languages = normalize_repositories(target_login, raw_repos)
+    recent_development = normalize_recent_development(target_login, raw_repos)
     return build_normalized_payload(
         login=target_login,
         contribution_window=contribution_window,
         repository_scope=repo_scope,
         languages=languages,
+        recent_development=recent_development,
     )
 
 

@@ -49,10 +49,12 @@ Never paste tokens into chat, files, logs, or commit messages.
 
 ## 5. Failure Recovery & Safety Guarantees
 
-- **Strict allowlist:** `scripts/publish_guard.py` permits commits **only** for modified regular files in:
-  - `assets/generated/dynamic/stats.svg`
-  - `assets/generated/dynamic/contributions.svg`
-  - `assets/generated/dynamic/languages.svg`
+- **Strict allowlist:** `scripts/publish_guard.py` permits commits **only** for:
+  - Modified regular files in:
+    - `assets/generated/dynamic/stats.svg`
+    - `assets/generated/dynamic/contributions.svg`
+    - `assets/generated/dynamic/languages.svg`
+  - `README.md` **only** when `--snapshot <v2.json>` is supplied AND the sole change is strictly inside the unique `<!-- RECENT_DEVELOPMENT:START -->` / `<!-- RECENT_DEVELOPMENT:END -->` markers matching the canonical renderer output byte-for-byte.
 - Deletions, renames, copies, symlinks, mode changes, untracked files, or edits to `README.md`, portraits, `identity.svg`, fonts, configs, docs, or workflows abort publishing.
 - **No-change runs:** deterministic identical SVG bytes skip commit/push cleanly.
 - **Push rejection / concurrent edit:** no force-push or auto-merge; rerun the workflow against the latest default branch.

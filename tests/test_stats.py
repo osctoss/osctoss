@@ -124,11 +124,13 @@ class TestDynamicVisualizations(unittest.TestCase):
             self.assertIsNone(weeks[0][i])
 
     def test_stats_svg_labels_honest_and_exact_values(self) -> None:
-        data = _make_synthetic_dataset(count_fn=lambda i, _d: 1 if i < 15 else 0, stars=7, repos=4)
+        data = _make_synthetic_dataset(count_fn=lambda i, _d: 2 if i < 15 else 0, stars=7, repos=4)
         svg = render_stats_svg(data).decode("utf-8")
-        self.assertIn(">15<", svg)
+        self.assertIn(">30<", svg)  # 15 days x 2 contributions
         self.assertIn(">4<", svg)
-        self.assertIn(">7<", svg)
+        self.assertIn(">15<", svg)  # Active days
+        self.assertIn("Active days", svg)
+        self.assertNotIn("Stars received", svg)
         self.assertIn("Last 365 completed UTC days", svg)
         self.assertNotIn("all-time", svg.lower())
         self.assertNotIn("commits", svg.lower())

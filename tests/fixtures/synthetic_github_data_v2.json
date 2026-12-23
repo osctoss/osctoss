@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "login": "example-user",
+  "note": "SYNTHETIC schema v2 illustration for offline testing only — NOT real owner data.",
+  "recent_development": {
+    "owner_owned": true,
+    "visibility": "PUBLIC",
+    "include_forks": false,
+    "include_archived": false,
+    "exclude_profile_repository": true,
+    "max_entries": 3,
+    "entries": [
+      {
+        "name": "example-repo",
+        "pushed_at": "2026-12-21T14:30:00Z",
+        "primary_language": "Python"
+      },
+      {
+        "name": "example-web",
+        "pushed_at": "2026-12-19T09:15:00Z",
+        "primary_language": "TypeScript"
+      }
+    ]
+  }
+}

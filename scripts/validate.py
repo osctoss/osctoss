@@ -106,6 +106,22 @@ ALLOWED_DYNAMIC_SVG_TAGS = {
     "text",
 }
 
+ALLOWED_H1_SVG_TAGS = {
+    "svg",
+    "title",
+    "desc",
+    "style",
+    "defs",
+    "g",
+    "rect",
+    "line",
+    "path",
+    "polygon",
+    "text",
+    "use",
+    "animate",
+}
+
 DYNAMIC_SVG_FILES = ("stats.svg", "contributions.svg", "languages.svg")
 
 SAFE_FONT_DATA_URL_RE = re.compile(r"url\(data:font/(?:woff2?|woff);base64,[A-Za-z0-9+/=]+\)")
@@ -995,6 +1011,117 @@ def validate_dynamic_svg(
     return summary
 
 
+def validate_focus(path: Path, report: ValidationReport) -> dict[str, Any] | None:
+    data = _load_json(path, report)
+    if data is None:
+        return None
+    _check_forbidden_terms(data, path.name, report)
+    items = data.get("items")
+    if not isinstance(items, list) or len(items) != 4:
+        report.errors.append("config/focus.json: 'items' must contain exactly 4 entries.")
+        return data
+    seen: set[str] = set()
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict):
+            report.errors.append(f"config/focus.json: items[{idx}] must be an object.")
+            continue
+        for key in ("id", "title", "description"):
+            val = item.get(key)
+            if not isinstance(val, str) or not val.strip():
+                report.errors.append(f"config/focus.json: items[{idx}].{key} must be non-empty.")
+        if item.get("id") in seen:
+            report.errors.append(f"config/focus.json: duplicate id {item.get('id')!r}.")
+        seen.add(str(item.get("id", "")))
+    report.info.append(f"config/focus.json: OK ({len(items)} items)")
+    return data
+
+
+def validate_stack(path: Path, report: ValidationReport) -> dict[str, Any] | None:
+    data = _load_json(path, report)
+    if data is None:
+        return None
+    _check_forbidden_terms(data, path.name, report)
+    groups = data.get("groups")
+    if not isinstance(groups, list) or not groups:
+        report.errors.append("config/stack.json: 'groups' must be a non-empty list.")
+        return data
+    seen_slugs: set[str] = set()
+    total = 0
+    for g_idx, group in enumerate(groups):
+        if not isinstance(group, dict):
+            report.errors.append(f"config/stack.json: groups[{g_idx}] must be an object.")
+            continue
+        techs = group.get("technologies")
+        if not isinstance(techs, list) or not techs:
+            report.errors.append(f"config/stack.json: groups[{g_idx}].technologies must be non-empty.")
+            continue
+        for tech in techs:
+            slug = tech.get("slug") if isinstance(tech, dict) else None
+            name = tech.get("name") if isinstance(tech, dict) else None
+            if not isinstance(slug, str) or not slug.strip() or not isinstance(name, str) or not name.strip():
+                report.errors.append(f"config/stack.json: invalid tech entry in groups[{g_idx}].")
+                continue
+            if slug in seen_slugs:
+                report.errors.append(f"config/stack.json: duplicate slug {slug!r}.")
+            seen_slugs.add(slug)
+            total += 1
+    if total != 15:
+        report.errors.append(f"config/stack.json: expected exactly 15 technologies, got {total}.")
+    report.info.append(f"config/stack.json: OK ({total} technologies in {len(groups)} groups)")
+    return data
+
+
+def validate_h1_svg(path: Path, report: ValidationReport, *, strict_assets: bool = False) -> dict[str, Any] | None:
+    if not path.is_file():
+        if strict_assets:
+            report.errors.append(f"H1 SVG missing: {path.as_posix()} (strict asset check failed).")
+        return None
+    raw = path.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as exc:
+        report.errors.append(f"{path.name}: invalid XML: {exc}")
+        return None
+    if _local_name(root.tag) != "svg" or not root.attrib.get("viewBox"):
+        report.errors.append(f"{path.name}: must be <svg> with viewBox.")
+        return None
+    seen_ids: set[str] = set()
+    hrefs: list[str] = []
+    for elem in root.iter():
+        lname = _local_name(elem.tag)
+        if lname not in ALLOWED_H1_SVG_TAGS:
+            report.errors.append(f"{path.name}: disallowed element <{lname}>.")
+        eid = elem.attrib.get("id")
+        if eid is not None:
+            if eid in seen_ids:
+                report.errors.append(f"{path.name}: duplicate id {eid!r}.")
+            seen_ids.add(eid)
+        if lname == "style":
+            sanitized = SAFE_FONT_DATA_URL_RE.sub("", elem.text or "").lower()
+            for token in FORBIDDEN_CSS_TOKENS:
+                if token in sanitized:
+                    report.errors.append(f"{path.name}: <style> contains forbidden token {token!r}.")
+        for attr_name, attr_val in elem.attrib.items():
+            al = _local_name(attr_name).lower()
+            if al.startswith("on") or al == "src":
+                report.errors.append(f"{path.name}: forbidden attribute {attr_name!r}.")
+            if al == "href":
+                if not attr_val.startswith("#"):
+                    report.errors.append(f"{path.name}: non-local href {attr_val!r}.")
+                else:
+                    hrefs.append(attr_val[1:])
+            vl = attr_val.lower()
+            if ("http://" in vl or "https://" in vl) and attr_name != "xmlns":
+                report.errors.append(f"{path.name}: forbidden external URL in {attr_name!r}.")
+    for ref in hrefs:
+        if ref not in seen_ids:
+            report.errors.append(f"{path.name}: unresolved local reference '#{ref}'.")
+    summary = {"bytes": len(raw), "sha256": sha256, "viewBox": root.attrib.get("viewBox")}
+    report.info.append(f"{path.name}: {len(raw)} bytes, sha256={sha256}, viewBox={summary['viewBox']}")
+    return summary
+
+
 def validate_repository(root: Path, *, strict_assets: bool = False) -> ValidationReport:
     report = ValidationReport()
     config_dir = root / "config"
@@ -1006,6 +1133,9 @@ def validate_repository(root: Path, *, strict_assets: bool = False) -> Validatio
     validate_theme(config_dir / "theme.json", report)
     validate_projects(config_dir / "projects.json", report)
     validate_skills(config_dir / "skills.json", report)
+    if (config_dir / "focus.json").is_file():
+        validate_focus(config_dir / "focus.json", report)
+    stack = validate_stack(config_dir / "stack.json", report) if (config_dir / "stack.json").is_file() else None
     validate_portrait(source_portrait, report, strict_assets=strict_assets)
     if animated_portrait.is_file():
         validate_animated_portrait(
@@ -1021,6 +1151,27 @@ def validate_repository(root: Path, *, strict_assets: bool = False) -> Validatio
         report.info.append(
             "assets/generated/static/identity.svg: not generated yet (skipped)."
         )
+    for h1_name in ("engineering-philosophy.svg", "profile-architecture.svg"):
+        h1_path = root / "assets" / "generated" / "static" / h1_name
+        if h1_path.is_file():
+            validate_h1_svg(h1_path, report, strict_assets=strict_assets)
+    badges_dir = root / "assets" / "generated" / "static" / "badges"
+    if stack is not None and badges_dir.is_dir():
+        expected_slugs = [
+            f"{t['slug']}.svg" for g in stack.get("groups", []) for t in g.get("technologies", [])
+        ]
+        actual_files = sorted(p.name for p in badges_dir.glob("*.svg"))
+        if sorted(expected_slugs) != actual_files:
+            report.errors.append(
+                f"Badge file mismatch: expected {len(expected_slugs)}, got {len(actual_files)}."
+            )
+        else:
+            badge_bytes = sum((badges_dir / fn).stat().st_size for fn in actual_files)
+            for fn in actual_files:
+                r = ValidationReport()
+                validate_h1_svg(badges_dir / fn, r, strict_assets=strict_assets)
+                report.errors.extend(r.errors)
+            report.info.append(f"badges/: OK ({len(actual_files)} badges, {badge_bytes} bytes total)")
     for dyn_name in DYNAMIC_SVG_FILES:
         dyn_path = dynamic_dir / dyn_name
         if dyn_path.is_file():

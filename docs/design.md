@@ -112,6 +112,13 @@ All three graphics are static, standalone, valid SVGs rendered from validated Ph
 - **`assets/generated/dynamic/contributions.svg` (`760 × 408`):** Two-band (27 + 26 weeks) Sunday→Saturday ASCII calendar covering all 365 completed UTC days with fixed intensity bins (`0 = ·` `#707070`, `1–2 = :` `#8C8C8C`, `3–5 = +` `#A8A8A8`, `6–9 = *` `#C8C8C8`, `10+ = #` `#E8E8E8`), full-month prioritized labels (e.g. `Jan` prioritized over a partial starting `Dec` week), blank outside-window padding, and explicit legend.
 - **`assets/generated/dynamic/languages.svg` (`760 × 398`):** **LANGUAGES ACROSS PROJECTS** — ranked horizontal repository-presence bars (top 8 from `languages.by_repository`, denominator = eligible public non-fork repo count, `count / total`), concise remaining count (`N more languages detected`), no `Other` summed bar, and no byte-share column. Counts overlap across repos.
 
+## Implemented Static Enhancements (Phase H1 — Not Yet Wired Into README)
+
+- **`assets/generated/static/engineering-philosophy.svg` (`760 × 380`):** 5-step vertical systems diagram (`Problem → System → Architecture → Implementation → Evaluation`) with dashed `continuous evaluation` feedback arrow returning to `Problem` (no redundant internal heading; improved `#C4C4C4` secondary text contrast). Subtle `1.8 s` single-play SMIL opacity reveal (`fill="freeze"`, default `opacity="1"`, `prefers-reduced-motion` static fallback).
+- **`assets/generated/static/profile-architecture.svg` (`760 × 176`):** Static 5-stage horizontal pipeline (`GitHub Actions → GitHub GraphQL API → Python Processing → Custom SVG Generator → GitHub README`; no redundant internal heading, bumped `12px`/`10px` typography for narrow viewports).
+- **`assets/generated/static/badges/*.svg` (15 monochrome icon-and-label badges):** `height="34"`, `18×18` monochrome logos vendored from **Simple Icons v16.41.0 (`CC0-1.0`)** in `config/badge_icons.json`, `#181818` surface, `#30363D` 1px border, `#E8E8E8` JetBrains Mono label, automatic text-only fallback if an icon is absent.
+- **Configs:** `config/focus.json` (4 ordered active-exploration areas), `config/stack.json` (4 ordered groups, 15 unique technologies), and `config/badge_icons.json` (15 vendored 24×24 SVG paths).
+
 ## Typography Plan
 
 - Candidate font for SVG graphics: **JetBrains Mono** (SIL OFL 1.1).

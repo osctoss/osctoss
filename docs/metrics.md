@@ -8,7 +8,7 @@ This document defines the exact API scope, metric semantics, normalized schema, 
 - **Target login:** `osctoss` (passed via `--login`; returned login verified case-insensitively).
 - **Authentication:** `GITHUB_TOKEN` environment variable (optional `GH_TOKEN` fallback). Never logged, passed via CLI arguments, or persisted in output files.
 
-## 2. Contribution Window (365 Completed UTC Days)
+## 2. Contribution Window & Active Days (365 Completed UTC Days)
 
 For a UTC reference date `D`:
 - `from_date`: `D - 365` days at `00:00:00Z` (inclusive)
@@ -16,18 +16,26 @@ For a UTC reference date `D`:
 - Exact count: **365** calendar dates (including leap days).
 - Incomplete current-day data (`D`) is excluded.
 
-Metric definition:
+Metric definitions:
 - **`contribution_total`:** sum of GitHub-reported daily counts across the exact 365 completed UTC dates.
+- **`active_days` (Phase H2):** count of unique dates within the exact 365 completed UTC window where contribution count is strictly greater than `0`. Derived directly from validated `daily_contributions`; displayed on `stats.svg` in place of `Stars received` (legacy `stars_received` remains in normalized JSON for backward compatibility).
 - **Label guidance:** "GitHub-reported contributions — last 365 completed UTC days" (not "public-only commits" or "all-time commits").
 - Standard week-boundary padding days outside `[from_date, through_date]` are validated against the raw total and excluded from the scoped sum. Missing/duplicate dates, negative counts, booleans, or unexplained total mismatches fail closed.
 
-## 3. Repository Cohort & Stars Scope
+## 3. Repository Cohort & Recent Development (Schema v2)
 
-To keep metrics accurate and prevent profile infrastructure from distorting language mix:
+Aggregate repository and language cohort:
 - **Included:** owner-owned, `PUBLIC`, non-fork repositories (including archived public non-fork repos as historical work).
 - **Excluded:** forks, collaborators'/other users' repos, private/internal repos, and the profile repository itself (`osctoss/osctoss`).
 - **`repository_count`:** count of repos in this cohort.
-- **`stars_received`:** sum of stars received on cohort repos (not stars awarded by the user).
+- **`stars_received`:** retained in normalized JSON for compatibility (no longer displayed on `stats.svg`).
+
+**Recent Development Activity (`recent_development` — schema v2):**
+- Lists up to **3** most recently pushed eligible repositories as native Markdown (ordered descending by UTC `pushedAt`, tie-break by casefolded name then exact name).
+- **Excludes** forks, the profile repository, **archived repositories** (recent development only), and null `pushedAt` timestamps.
+- Persists only validated repo name, canonical UTC `pushed_at`, and optional `primary_language`; URLs are constructed strictly as `https://github.com/<login>/<name>`.
+- A repository push reflects repository activity, not necessarily a personal authored commit.
+- Schema v1 snapshots remain valid for `stats.svg` / `Active Days`, while `scripts/generate_recent.py` fails clearly on v1 input until refreshed to v2.
 
 ## 4. Language Distribution
 
