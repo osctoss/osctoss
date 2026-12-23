@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "curated_from_engineer_mode",
+  "note": "Curated five engineering-focused projects sourced from owner-supplied ENGINEER_MODE.md.",
+  "projects": [
+    {
+      "id": "portfolio-ai-assistant",
+      "name": "Portfolio AI Assistant",
+      "summary": "Conversational assistant for exploring projects and engineering background (available via Ask AI on the portfolio).",
+      "url": "https://osctoss.vercel.app/",
+      "url_verified": true,
+      "repo": null,
+      "stack": [
+        "Python",
+        "FastAPI",
+        "Uvicorn",
+        "JSON",
+        "gpt-oss-20b"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "raja-mega-mart",
+      "name": "Raja Mega Mart",
+      "summary": "Department store catalog with cart and WhatsApp order workflow.",
+      "url": "https://www.rajamegamart.com/",
+      "url_verified": true,
+      "repo": null,
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "TailwindCSS",
+        "Supabase",
+        "PostgreSQL"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "smartair",
+      "name": "SmartAir",
+      "summary": "Simulation of a ceiling fan coordinating room cooling and sending safety alerts on unusual strain.",
+      "url": "https://github.com/osctoss/SmartAir",
+      "url_verified": true,
+      "repo": "osctoss/SmartAir",
+      "stack": [
+        "React",
+        "TypeScript",
+        "TailwindCSS",
+        "Zustand",
+        "Recharts",
+        "Vite"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "lumora",
+      "name": "Lumora",
+      "summary": "Building energy simulation testing automated controls to cut power use in empty rooms while keeping occupied rooms comfortable.",
+      "url": "https://lumora-web-ivory.vercel.app",
+      "url_verified": true,
+      "repo": null,
+      "stack": [
+        "TypeScript",
+        "Fastify",
+        "React",
+        "PostgreSQL",
+        "TailwindCSS"
+      ],
+      "status": "approved"
+    },
+    {
+      "id": "smart-mess-app",
+      "name": "Smart Mess Mobile Application",
+      "summary": "Hostel dining mobile app that tracks meals in real time and helps staff manage meal allocations.",
+      "url": "https://github.com/osctoss/smart_mess_app",
+      "url_verified": true,
+      "repo": "osctoss/smart_mess_app",
+      "stack": [
+        "Flutter",
+        "Firebase",
+        "Firestore"
+      ],
+      "status": "approved"
+    }
+  ]
+}

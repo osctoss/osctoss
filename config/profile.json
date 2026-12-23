@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "owner": {
+    "primary_name": "Manish Patel",
+    "secondary_name": "Osctoss",
+    "tagline": "Rather None Than One",
+    "focus": "Computer Science, AI and Software Engineering",
+    "github_username": "osctoss",
+    "repository": "osctoss/osctoss"
+  },
+  "education": {
+    "degree": "B.Tech Computer Science and Engineering",
+    "institution": "Rajasthan Technical University",
+    "expected_graduation": "May 2027",
+    "display": false,
+    "note": "Owner confirmation required before displaying in the public README."
+  },
+  "portfolio_url": "https://osctoss.vercel.app/",
+  "links": [
+    {
+      "id": "portfolio",
+      "label": "Portfolio",
+      "url": "https://osctoss.vercel.app/",
+      "verified": false,
+      "note": "Engineering-oriented destination; confirm final URL/route with owner."
+    }
+  ],
+  "about": {
+    "published_text": null,
+    "note": "Draft short engineering introduction awaits owner approval in Phase 06."
+  }
+}

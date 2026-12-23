@@ -1,0 +1,82 @@
+"""Offline validation tests for the composed Phase 06 root README.md."""
+
+from __future__ import annotations
+
+import re
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+README = REPO_ROOT / "README.md"
+
+
+class TestReadmeComposition(unittest.TestCase):
+    def setUp(self) -> None:
+        self.content = README.read_text(encoding="utf-8")
+
+    def test_required_headings_in_order(self) -> None:
+        headings = re.findall(r"^##\s+(.+)$", self.content, flags=re.MULTILINE)
+        self.assertEqual(
+            headings,
+            ["About", "Activity", "Selected Projects", "Technical Capabilities", "Links"],
+        )
+
+    def test_relative_image_and_doc_paths_exist_case_sensitively(self) -> None:
+        img_paths = re.findall(r'<img\s+[^>]*src="([^"]+)"', self.content)
+        self.assertEqual(
+            img_paths,
+            [
+                "assets/generated/static/portrait-animated.svg",
+                "assets/generated/static/identity.svg",
+                "assets/generated/dynamic/stats.svg",
+                "assets/generated/dynamic/contributions.svg",
+                "assets/generated/dynamic/languages.svg",
+            ],
+        )
+        for rel in img_paths + ["docs/architecture.md", "docs/metrics.md", "CREDITS.md"]:
+            target = REPO_ROOT / rel
+            self.assertTrue(target.is_file(), f"Missing path referenced in README: {rel}")
+            # Verify exact filename casing matches directory entry for Linux/GitHub compatibility.
+            self.assertIn(target.name, [p.name for p in target.parent.iterdir()])
+
+    def test_exact_identity_and_all_five_curated_projects(self) -> None:
+        for expected in (
+            "Manish Patel",
+            "Osctoss",
+            "Rather None Than One",
+            "Portfolio AI Assistant",
+            "Raja Mega Mart",
+            "SmartAir",
+            "Lumora",
+            "Smart Mess Mobile Application",
+            "https://osctoss.vercel.app/",
+            "https://www.rajamegamart.com/",
+            "https://github.com/osctoss/SmartAir",
+            "https://lumora-web-ivory.vercel.app",
+            "https://github.com/osctoss/smart_mess_app",
+        ):
+            self.assertIn(expected, self.content)
+
+    def test_no_forbidden_content_stale_counts_or_external_widgets(self) -> None:
+        lower = self.content.lower()
+        for forbidden in (
+            "filmmaker",
+            "filmmaking",
+            "filmography",
+            "find a film",
+            "youtube",
+            "storytelling",
+            "github-readme-stats",
+            "streak-stats",
+            "shields.io",
+            "visitor counter",
+        ):
+            self.assertNotIn(forbidden, lower, f"Forbidden term in README: {forbidden!r}")
+
+        # No hardcoded dynamic metric counts inside README prose.
+        for stale_num in ("417", "211", "421", "71.8%"):
+            self.assertNotIn(stale_num, self.content)
+
+
+if __name__ == "__main__":
+    unittest.main()

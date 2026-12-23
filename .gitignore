@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local previews and temporary rendering outputs
+.preview/
+*.tmp
+*.bak
+
+# Local environment secrets (allow safe example files)
+.env.*
+!.env.example
+
+# Local owner/development inputs excluded from public release
+/Osctoss.svg
+/PROJECT.md
+/assets/JetBrainsMono-2.304/
