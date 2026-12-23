@@ -21,12 +21,12 @@ class TestReadmeComposition(unittest.TestCase):
         self.assertEqual(
             headings,
             [
+                "Activity",
                 "About",
                 "Engineering Philosophy",
                 "Current Focus",
                 "Selected Projects",
                 "Technology Stack",
-                "Activity",
                 "Recent Public Development",
                 "How This Profile Works",
                 "Links",

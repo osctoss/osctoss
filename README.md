@@ -3,6 +3,22 @@
   <img src="assets/generated/static/identity.svg" width="440" alt="Manish Patel, Osctoss — Computer Science, AI and Software Engineering. Rather None Than One." />
 </p>
 
+## Activity
+
+<p align="center">
+  <img src="assets/generated/dynamic/stats.svg" width="760" alt="Summary of GitHub-reported contributions, eligible public non-fork repositories, and active days over the last 365 completed UTC days" />
+</p>
+
+<p align="center">
+  <img src="assets/generated/dynamic/contributions.svg" width="760" alt="ASCII-style contribution calendar covering the last 365 completed UTC days" />
+</p>
+
+<p align="center">
+  <img src="assets/generated/dynamic/languages.svg" width="760" alt="Detected language and file-type presence across eligible public non-fork repositories" />
+</p>
+
+Contributions and active days reflect GitHub-reported activity over the last 365 completed UTC days (including anonymized private counts where publicly visible). Repository and language metrics cover owned public non-fork repositories, excluding this profile repository and including archived projects; language presence counts overlap. See [Metrics and data scope](docs/metrics.md).
+
 ## About
 
 I'm a Computer Science undergraduate with a strong interest in AI, software engineering, and systems thinking.
@@ -69,22 +85,6 @@ For me, engineering is not just about making things work. It is about understand
 <img src="assets/generated/static/badges/git.svg" height="34" alt="Git" />
 
 See the [engineering portfolio](https://osctoss.vercel.app/) for the complete skill catalogue.
-
-## Activity
-
-<p align="center">
-  <img src="assets/generated/dynamic/stats.svg" width="760" alt="Summary of GitHub-reported contributions, eligible public non-fork repositories, and active days over the last 365 completed UTC days" />
-</p>
-
-<p align="center">
-  <img src="assets/generated/dynamic/contributions.svg" width="760" alt="ASCII-style contribution calendar covering the last 365 completed UTC days" />
-</p>
-
-<p align="center">
-  <img src="assets/generated/dynamic/languages.svg" width="760" alt="Detected language and file-type presence across eligible public non-fork repositories" />
-</p>
-
-Contributions and active days reflect GitHub-reported activity over the last 365 completed UTC days (including anonymized private counts where publicly visible). Repository and language metrics cover owned public non-fork repositories, excluding this profile repository and including archived projects; language presence counts overlap. See [Metrics and data scope](docs/metrics.md).
 
 ## Recent Public Development
 
