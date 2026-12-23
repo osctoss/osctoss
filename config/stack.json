@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "status": "approved_h1",
+  "icon_policy": "simple_icons_16_41_0_monochrome_vendored",
+  "note": "15 curated technologies in ordered groups. Full skill catalogue remains on the portfolio. Monochrome icons vendored from Simple Icons v16.41.0 (CC0-1.0) in config/badge_icons.json; text-only fallback preserved if any icon is absent.",
+  "groups": [
+    {
+      "id": "programming",
+      "label": "Programming",
+      "technologies": [
+        { "slug": "python", "name": "Python" },
+        { "slug": "cpp", "name": "C++" },
+        { "slug": "typescript", "name": "TypeScript" }
+      ]
+    },
+    {
+      "id": "ai-ml",
+      "label": "AI & Machine Learning",
+      "technologies": [
+        { "slug": "langchain", "name": "LangChain" },
+        { "slug": "tensorflow", "name": "TensorFlow" },
+        { "slug": "scikit-learn", "name": "Scikit-learn" }
+      ]
+    },
+    {
+      "id": "application-engineering",
+      "label": "Application Engineering",
+      "technologies": [
+        { "slug": "react", "name": "React" },
+        { "slug": "nextjs", "name": "Next.js" },
+        { "slug": "fastapi", "name": "FastAPI" },
+        { "slug": "nodejs", "name": "Node.js" },
+        { "slug": "flutter", "name": "Flutter" }
+      ]
+    },
+    {
+      "id": "databases-tools",
+      "label": "Databases & Developer Tools",
+      "technologies": [
+        { "slug": "postgresql", "name": "PostgreSQL" },
+        { "slug": "supabase", "name": "Supabase" },
+        { "slug": "firebase", "name": "Firebase" },
+        { "slug": "git", "name": "Git" }
+      ]
+    }
+  ]
+}

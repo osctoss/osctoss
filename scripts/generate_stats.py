@@ -26,7 +26,11 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape, quoteattr
 
-from scripts.github_data import DataValidationError, validate_normalized_data
+from scripts.github_data import (
+    DataValidationError,
+    compute_active_days,
+    validate_normalized_data,
+)
 from scripts.validate import ValidationReport, validate_dynamic_svg
 
 FONT_FAMILY = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
@@ -134,19 +138,19 @@ def render_stats_svg(data: dict[str, Any], *, font_css: str = "") -> bytes:
     rs = data["repository_scope"]
     contrib_total = cw["contribution_total"]
     repo_count = rs["repository_count"]
-    stars = rs["stars_received"]
+    active_days = compute_active_days(cw)
 
     title = f"GitHub stats summary for {data['login']}"
     desc = (
-        f"{contrib_total} GitHub-reported contributions over the last 365 completed UTC days "
-        f"({cw['from_date']} to {cw['through_date']}); {repo_count} owned public non-fork "
-        f"repositories (profile excluded, archived included); {stars} stars received."
+        f"{contrib_total} GitHub-reported contributions and {active_days} active days "
+        f"over the last 365 completed UTC days ({cw['from_date']} to {cw['through_date']}); "
+        f"{repo_count} owned public non-fork repositories (profile excluded, archived included)."
     )
 
     cols = (
         (28, str(contrib_total), "Contributions", "Last 365 completed UTC days"),
         (281, str(repo_count), "Public repos", "Owned, non-fork; profile excl."),
-        (535, str(stars), "Stars received", "Across cohort repositories"),
+        (535, str(active_days), "Active days", "Last 365 completed UTC days"),
     )
     parts: list[str] = [
         f'<line x1="253" y1="22" x2="253" y2="106" stroke="{BORDER_SUBTLE}" stroke-width="1"/>',

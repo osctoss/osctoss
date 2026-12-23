@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "status": "approved_h1",
+  "note": "Areas of active exploration and engineering focus. Manually curated, not inferred from repository metrics.",
+  "items": [
+    {
+      "id": "ai-systems-engineering",
+      "title": "AI Systems Engineering",
+      "description": "LLM architectures, retrieval, agents and intelligent workflows."
+    },
+    {
+      "id": "systems-thinking-architecture",
+      "title": "Systems Thinking & Architecture",
+      "description": "Component relationships, scalability, reliability and engineering trade-offs."
+    },
+    {
+      "id": "machine-learning",
+      "title": "Machine Learning",
+      "description": "Model development, evaluation and intelligent decision systems."
+    },
+    {
+      "id": "computer-science-fundamentals",
+      "title": "Computer Science Fundamentals",
+      "description": "Algorithms, operating systems, databases and computational foundations."
+    }
+  ]
+}

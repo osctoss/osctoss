@@ -44,8 +44,11 @@ Run from repository root:
 python --version
 python -m scripts.generate_portrait
 python -m scripts.generate_identity
+python -m scripts.generate_h1
 python -m scripts.github_api --login osctoss --output .preview/github-data.json
 python -m scripts.generate_stats --input .preview/github-data.json --publish
+python -m scripts.generate_recent --input .preview/github-data.json --output .preview/recent-development.md
+python -m scripts.update_readme --input .preview/github-data.json
 python -m scripts.validate
 python -m scripts.validate --strict-assets
 python -m unittest discover -s tests -v

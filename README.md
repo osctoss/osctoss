@@ -13,21 +13,18 @@ I approach engineering from a broader perspective, focusing not only on individu
 
 For me, engineering is not just about making things work. It is about understanding why they work, where they fail, and how they can be improved.
 
-## Activity
+## Engineering Philosophy
 
 <p align="center">
-  <img src="assets/generated/dynamic/stats.svg" width="760" alt="Summary of GitHub-reported contributions over the last 365 completed UTC days, eligible public non-fork repositories, and stars received" />
+  <img src="assets/generated/static/engineering-philosophy.svg" width="760" alt="Five-step systems approach: Problem, System, Architecture, Implementation, and Evaluation, with a continuous evaluation feedback loop back to Problem" />
 </p>
 
-<p align="center">
-  <img src="assets/generated/dynamic/contributions.svg" width="760" alt="ASCII-style contribution calendar covering the last 365 completed UTC days" />
-</p>
+## Current Focus
 
-<p align="center">
-  <img src="assets/generated/dynamic/languages.svg" width="760" alt="Detected language and file-type presence across eligible public non-fork repositories" />
-</p>
-
-Contributions reflect GitHub-reported activity over the last 365 completed UTC days (including anonymized private counts where publicly visible). Repository and language metrics cover owned public non-fork repositories, excluding this profile repository and including archived projects; language presence counts overlap. See [Metrics and data scope](docs/metrics.md).
+- **AI Systems Engineering** — LLM architectures, retrieval, agents and intelligent workflows.
+- **Systems Thinking & Architecture** — Component relationships, scalability, reliability and engineering trade-offs.
+- **Machine Learning** — Model development, evaluation and intelligent decision systems.
+- **Computer Science Fundamentals** — Algorithms, operating systems, databases and computational foundations.
 
 ## Selected Projects
 
@@ -46,16 +43,69 @@ Contributions reflect GitHub-reported activity over the last 365 completed UTC d
 5. **[Smart Mess Mobile Application](https://github.com/osctoss/smart_mess_app)** — Hostel dining mobile app that tracks meals in real time and helps staff manage meal allocations.<br>
    `Flutter` · `Firebase` · `Firestore`
 
-## Technical Capabilities
+## Technology Stack
 
-- **AI & ML:** RAG, Agentic AI, LangChain, Pandas, NumPy, Scikit-learn, TensorFlow, Keras
-- **Full-Stack & Mobile:** React, Next.js, TypeScript, Node.js, FastAPI, Fastify, Flask, Flutter
-- **Databases & Platforms:** PostgreSQL, MySQL, MongoDB, Firestore, Supabase, Firebase
-- **Core & Tooling:** Python, C++, SQL, Git, GitHub, Vercel, Render, Jupyter
+**Programming**<br>
+<img src="assets/generated/static/badges/python.svg" height="34" alt="Python" />
+<img src="assets/generated/static/badges/cpp.svg" height="34" alt="C++" />
+<img src="assets/generated/static/badges/typescript.svg" height="34" alt="TypeScript" />
+
+**AI & Machine Learning**<br>
+<img src="assets/generated/static/badges/langchain.svg" height="34" alt="LangChain" />
+<img src="assets/generated/static/badges/tensorflow.svg" height="34" alt="TensorFlow" />
+<img src="assets/generated/static/badges/scikit-learn.svg" height="34" alt="Scikit-learn" />
+
+**Application Engineering**<br>
+<img src="assets/generated/static/badges/react.svg" height="34" alt="React" />
+<img src="assets/generated/static/badges/nextjs.svg" height="34" alt="Next.js" />
+<img src="assets/generated/static/badges/fastapi.svg" height="34" alt="FastAPI" />
+<img src="assets/generated/static/badges/nodejs.svg" height="34" alt="Node.js" />
+<img src="assets/generated/static/badges/flutter.svg" height="34" alt="Flutter" />
+
+**Databases & Developer Tools**<br>
+<img src="assets/generated/static/badges/postgresql.svg" height="34" alt="PostgreSQL" />
+<img src="assets/generated/static/badges/supabase.svg" height="34" alt="Supabase" />
+<img src="assets/generated/static/badges/firebase.svg" height="34" alt="Firebase" />
+<img src="assets/generated/static/badges/git.svg" height="34" alt="Git" />
 
 See the [engineering portfolio](https://osctoss.vercel.app/) for the complete skill catalogue.
+
+## Activity
+
+<p align="center">
+  <img src="assets/generated/dynamic/stats.svg" width="760" alt="Summary of GitHub-reported contributions, eligible public non-fork repositories, and active days over the last 365 completed UTC days" />
+</p>
+
+<p align="center">
+  <img src="assets/generated/dynamic/contributions.svg" width="760" alt="ASCII-style contribution calendar covering the last 365 completed UTC days" />
+</p>
+
+<p align="center">
+  <img src="assets/generated/dynamic/languages.svg" width="760" alt="Detected language and file-type presence across eligible public non-fork repositories" />
+</p>
+
+Contributions and active days reflect GitHub-reported activity over the last 365 completed UTC days (including anonymized private counts where publicly visible). Repository and language metrics cover owned public non-fork repositories, excluding this profile repository and including archived projects; language presence counts overlap. See [Metrics and data scope](docs/metrics.md).
+
+## Recent Public Development
+
+Recently pushed public repositories, ordered by last push.
+Additional development takes place in private repositories and is reflected in the contribution statistics where available.
+
+<!-- RECENT_DEVELOPMENT:START -->
+- [smart\_mess\_app](https://github.com/osctoss/smart_mess_app) · Dart · 2026-10-31
+- [Lumora](https://github.com/osctoss/Lumora) · TypeScript · 2026-10-31
+- [SmartAir](https://github.com/osctoss/SmartAir) · TypeScript · 2026-10-30
+<!-- RECENT_DEVELOPMENT:END -->
+
+## How This Profile Works
+
+<p align="center">
+  <img src="assets/generated/static/profile-architecture.svg" width="760" alt="Five-stage self-generating profile pipeline: GitHub Actions, GitHub GraphQL API, Python Processing, Custom SVG Generator, and GitHub README" />
+</p>
+
+See [Architecture](docs/architecture.md), [Metrics and data scope](docs/metrics.md), and [Operations](docs/operations.md) for pipeline details.
 
 ## Links
 
 - **Portfolio:** [osctoss.vercel.app](https://osctoss.vercel.app/)
-- **Documentation:** [Architecture](docs/architecture.md) · [Metrics and data scope](docs/metrics.md) · [Credits](CREDITS.md)
+- **Documentation:** [Architecture](docs/architecture.md) · [Metrics and data scope](docs/metrics.md) · [Operations](docs/operations.md) · [Credits](CREDITS.md)

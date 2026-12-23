@@ -8,13 +8,19 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+SCHEMA_VERSION_V1 = 1
 CONTRIBUTION_DAYS = 365
+MAX_RECENT_REPOS = 3
+REPO_NAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
+MAX_LANGUAGE_LEN = 64
+MAX_REPO_NAME_LEN = 100
 
 FORBIDDEN_OUTPUT_PREFIXES = (
     "assets/source",
@@ -251,42 +257,178 @@ def normalize_repositories(
     return repo_scope, languages
 
 
+def compute_active_days(contribution_window: dict[str, Any]) -> int:
+    """Count unique dates in the validated 365-day window with contribution count > 0."""
+    daily = contribution_window.get("daily_contributions")
+    if not isinstance(daily, list) or len(daily) != CONTRIBUTION_DAYS:
+        raise DataValidationError("daily_contributions must contain exactly 365 entries.")
+    return sum(
+        1
+        for entry in daily
+        if _require_nonneg_int(entry.get("count"), "daily_contributions.count") > 0
+    )
+
+
+def _validate_repo_name(name: Any) -> str:
+    cleaned = _require_nonempty_str(name, "repository.name")
+    if cleaned in (".", "..") or len(cleaned) > MAX_REPO_NAME_LEN or not REPO_NAME_RE.match(cleaned):
+        raise DataValidationError(f"Unsafe or invalid repository name: {cleaned!r}.")
+    return cleaned
+
+
+def _parse_utc_timestamp(value: Any) -> datetime:
+    raw = _require_nonempty_str(value, "pushedAt")
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise DataValidationError(f"Invalid ISO timestamp {raw!r}.") from exc
+    if dt.tzinfo is None:
+        raise DataValidationError(f"Timestamp must be timezone-aware: {raw!r}.")
+    return dt.astimezone(timezone.utc)
+
+
+def _format_utc_iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _validate_optional_language(value: Any) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip() or len(value) > MAX_LANGUAGE_LEN:
+        raise DataValidationError(f"Invalid primary language label: {value!r}.")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise DataValidationError("Primary language label contains control characters.")
+    return value.strip()
+
+
+def normalize_recent_development(
+    login: str,
+    raw_repos: list[dict[str, Any]],
+    *,
+    max_entries: int = MAX_RECENT_REPOS,
+) -> dict[str, Any]:
+    """Select top recently pushed eligible public non-fork non-archived repositories."""
+    target_login = _require_nonempty_str(login, "login").strip().lower()
+    seen_names_cf: set[str] = set()
+    candidates: list[tuple[datetime, str, str | None]] = []
+
+    for idx, repo in enumerate(raw_repos):
+        if not isinstance(repo, dict):
+            raise DataValidationError(f"repositories[{idx}] must be an object.")
+        owner = repo.get("owner")
+        if not isinstance(owner, dict):
+            raise DataValidationError(f"repositories[{idx}].owner must be an object.")
+        owner_login = _require_nonempty_str(owner.get("login"), f"repositories[{idx}].owner.login")
+        if owner_login.lower() != target_login:
+            raise DataValidationError("Unexpected non-owner repository in recent development input.")
+        if repo.get("isPrivate") is not False:
+            raise DataValidationError("Refusing non-public repository in recent development.")
+        visibility = repo.get("visibility")
+        if visibility is not None and visibility != "PUBLIC":
+            raise DataValidationError("Refusing non-PUBLIC visibility repository.")
+
+        name = _validate_repo_name(repo.get("name"))
+        name_cf = name.lower()
+        if name_cf in seen_names_cf:
+            raise DataValidationError(f"Conflicting duplicate repository name: {name!r}.")
+        seen_names_cf.add(name_cf)
+
+        is_fork = repo.get("isFork")
+        is_archived = repo.get("isArchived")
+        if not isinstance(is_fork, bool) or not isinstance(is_archived, bool):
+            raise DataValidationError("isFork and isArchived must be booleans.")
+
+        # Exclude forks, profile repository, and archived repos (recent development only).
+        if is_fork or is_archived or name_cf == target_login:
+            continue
+
+        pushed_raw = repo.get("pushedAt")
+        if pushed_raw is None:
+            continue
+        pushed_dt = _parse_utc_timestamp(pushed_raw)
+
+        primary_node = repo.get("primaryLanguage")
+        primary_lang: str | None = None
+        if primary_node is not None:
+            if not isinstance(primary_node, dict):
+                raise DataValidationError("primaryLanguage must be an object or null.")
+            primary_lang = _validate_optional_language(primary_node.get("name"))
+
+        candidates.append((pushed_dt, name, primary_lang))
+
+    # Deterministic descending timestamp, then casefolded name, then exact name tie-break.
+    candidates.sort(key=lambda item: (-item[0].timestamp(), item[1].lower(), item[1]))
+    entries = [
+        {
+            "name": name,
+            "pushed_at": _format_utc_iso(dt),
+            "primary_language": lang,
+        }
+        for dt, name, lang in candidates[:max_entries]
+    ]
+
+    return {
+        "owner_owned": True,
+        "visibility": "PUBLIC",
+        "include_forks": False,
+        "include_archived": False,
+        "exclude_profile_repository": True,
+        "max_entries": max_entries,
+        "entries": entries,
+    }
+
+
 def build_normalized_payload(
     *,
     login: str,
     contribution_window: dict[str, Any],
     repository_scope: dict[str, Any],
     languages: dict[str, Any],
+    recent_development: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    payload = {
-        "schema_version": SCHEMA_VERSION,
-        "login": _require_nonempty_str(login, "login").strip().lower(),
-        "contribution_window": contribution_window,
-        "repository_scope": repository_scope,
-        "languages": languages,
-    }
+    if recent_development is not None:
+        payload: dict[str, Any] = {
+            "schema_version": SCHEMA_VERSION,
+            "login": _require_nonempty_str(login, "login").strip().lower(),
+            "contribution_window": contribution_window,
+            "repository_scope": repository_scope,
+            "languages": languages,
+            "recent_development": recent_development,
+        }
+    else:
+        payload = {
+            "schema_version": SCHEMA_VERSION_V1,
+            "login": _require_nonempty_str(login, "login").strip().lower(),
+            "contribution_window": contribution_window,
+            "repository_scope": repository_scope,
+            "languages": languages,
+        }
     validate_normalized_data(payload)
     return payload
 
 
 def validate_normalized_data(payload: dict[str, Any]) -> None:
-    """Strictly validate normalized dataset schema and cross-field invariants."""
+    """Strictly validate normalized dataset schema (v1 or v2) and cross-field invariants."""
     if not isinstance(payload, dict):
         raise DataValidationError("Normalized payload must be a JSON object.")
-    expected_top_keys = {
+    version = payload.get("schema_version")
+    if version not in (SCHEMA_VERSION_V1, SCHEMA_VERSION):
+        raise DataValidationError(
+            f"schema_version must be {SCHEMA_VERSION_V1} or {SCHEMA_VERSION}, got {version!r}."
+        )
+    base_keys = {
         "schema_version",
         "login",
         "contribution_window",
         "repository_scope",
         "languages",
     }
+    expected_top_keys = base_keys | ({"recent_development"} if version == SCHEMA_VERSION else set())
     if set(payload.keys()) != expected_top_keys:
         raise DataValidationError(
-            f"Unexpected top-level keys: {sorted(payload.keys())}."
+            f"Unexpected top-level keys for schema v{version}: {sorted(payload.keys())}."
         )
-    if payload["schema_version"] != SCHEMA_VERSION:
-        raise DataValidationError(f"schema_version must be {SCHEMA_VERSION}.")
-    _require_nonempty_str(payload["login"], "login")
+    login = _require_nonempty_str(payload["login"], "login").strip().lower()
 
     cw = payload["contribution_window"]
     if not isinstance(cw, dict):
@@ -349,6 +491,53 @@ def validate_normalized_data(payload: dict[str, Any]) -> None:
         count = _require_nonneg_int(item["repository_count"], "language.repository_count")
         if count > with_langs:
             raise DataValidationError("Language repository presence count exceeds repositories_with_languages.")
+
+    if version == SCHEMA_VERSION:
+        rd = payload["recent_development"]
+        if not isinstance(rd, dict):
+            raise DataValidationError("recent_development must be an object.")
+        expected_rd_keys = {
+            "owner_owned",
+            "visibility",
+            "include_forks",
+            "include_archived",
+            "exclude_profile_repository",
+            "max_entries",
+            "entries",
+        }
+        if set(rd.keys()) != expected_rd_keys:
+            raise DataValidationError(f"Unexpected recent_development keys: {sorted(rd.keys())}.")
+        if (
+            rd["owner_owned"] is not True
+            or rd["visibility"] != "PUBLIC"
+            or rd["include_forks"] is not False
+            or rd["include_archived"] is not False
+            or rd["exclude_profile_repository"] is not True
+            or rd["max_entries"] != MAX_RECENT_REPOS
+        ):
+            raise DataValidationError("recent_development policy fields violate specification.")
+        entries = rd["entries"]
+        if not isinstance(entries, list) or len(entries) > MAX_RECENT_REPOS:
+            raise DataValidationError(
+                f"recent_development.entries must be a list of at most {MAX_RECENT_REPOS} items."
+            )
+        seen_cf: set[str] = set()
+        prev_key: tuple[float, str, str] | None = None
+        for idx, entry in enumerate(entries):
+            if not isinstance(entry, dict) or set(entry.keys()) != {"name", "pushed_at", "primary_language"}:
+                raise DataValidationError(f"recent_development.entries[{idx}] malformed.")
+            repo_name = _validate_repo_name(entry["name"])
+            if repo_name.lower() == login:
+                raise DataValidationError("Profile repository must not appear in recent_development.")
+            if repo_name.lower() in seen_cf:
+                raise DataValidationError(f"Duplicate repository in recent_development: {repo_name!r}.")
+            seen_cf.add(repo_name.lower())
+            dt = _parse_utc_timestamp(entry["pushed_at"])
+            _validate_optional_language(entry["primary_language"])
+            sort_key = (-dt.timestamp(), repo_name.lower(), repo_name)
+            if prev_key is not None and sort_key < prev_key:
+                raise DataValidationError("recent_development.entries must be sorted descending by pushed_at.")
+            prev_key = sort_key
 
 
 def serialize_normalized_data(payload: dict[str, Any]) -> bytes:

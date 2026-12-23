@@ -58,12 +58,13 @@ jobs:
       - name: Emit safe public aggregate summary and daily digest
         run: python -m scripts.publish_guard --summarize-snapshot .preview/github-data.json
 
-      - name: Render dynamic SVGs into disposable checkout and validate
+      - name: Render dynamic SVGs and bounded README block in disposable checkout
         run: |
           set -euo pipefail
           python -m scripts.generate_stats --input .preview/github-data.json --publish
+          python -m scripts.update_readme --input .preview/github-data.json
           python -m scripts.validate --strict-assets
-          python -m scripts.publish_guard --check-allowlist
+          python -m scripts.publish_guard --check-allowlist --snapshot .preview/github-data.json
 
   gate-disabled:
     name: Publication gate disabled notice
@@ -124,29 +125,31 @@ jobs:
       - name: Emit safe public aggregate summary
         run: python -m scripts.publish_guard --summarize-snapshot .preview/github-data.json
 
-      - name: Render and strictly validate dynamic SVGs
+      - name: Render and strictly validate dynamic SVGs and bounded README block
         run: |
           set -euo pipefail
           python -m scripts.generate_stats --input .preview/github-data.json --publish
+          python -m scripts.update_readme --input .preview/github-data.json
           python -m scripts.validate --strict-assets
 
-      - name: Commit and push changed allowlisted SVGs
+      - name: Commit and push changed allowlisted outputs
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          CHANGED="$(python -m scripts.publish_guard --check-allowlist)"
+          CHANGED="$(python -m scripts.publish_guard --check-allowlist --snapshot .preview/github-data.json)"
           if [ "$CHANGED" = "NO_CHANGES" ]; then
-            echo "No changes to dynamic SVGs. Skipping commit."
+            echo "No changes to dynamic outputs. Skipping commit."
             exit 0
           fi
 
           git add -- \
             assets/generated/dynamic/stats.svg \
             assets/generated/dynamic/contributions.svg \
-            assets/generated/dynamic/languages.svg
+            assets/generated/dynamic/languages.svg \
+            README.md
 
-          python -m scripts.publish_guard --check-staged
+          python -m scripts.publish_guard --check-staged --snapshot .preview/github-data.json
           git diff --cached --check
 
           git config user.name "github-actions[bot]"
